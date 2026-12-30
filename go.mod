@@ -2,6 +2,8 @@ module github.com/nfsarch33/engram
 
 go 1.27.0
 
+toolchain go1.27.5
+
 require (
 	github.com/mark3labs/mcp-go v0.54.0
 	github.com/oklog/ulid/v2 v2.1.0

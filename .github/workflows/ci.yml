@@ -40,7 +40,7 @@ jobs:
           # Pinned. Unpinned, the action resolved a linter built with an
           # older Go than go.mod targets; it refused to load (exit 3) and
           # every downstream job reported "skipped", which reads as green.
-          version: v2.13.0
+          version: v2.14.0
 
   test:
     runs-on: ubuntu-latest
