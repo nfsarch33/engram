@@ -10,6 +10,17 @@ permissions:
   contents: read
 
 jobs:
+  # This repository is public: CI runs on standard GitHub-hosted runners only.
+  # A self-hosted runner would execute a fork's pull request on its own
+  # machine. scripts/check-runner-labels.sh keeps it that way.
+  runner-labels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/check-runner-labels.sh --self-test
+      - run: bash scripts/check-runner-labels.sh
+
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -18,9 +29,14 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+          # Left off when the jobs moved to hosted runners, to keep that
+          # change to the runner only. Turning it on is a speed-up, not a fix.
+          cache: false
       - run: go vet ./...
       - uses: golangci/golangci-lint-action@v8
         with:
+          # Same as cache: false above.
+          skip-cache: true
           # Pinned. Unpinned, the action resolved a linter built with an
           # older Go than go.mod targets; it refused to load (exit 3) and
           # every downstream job reported "skipped", which reads as green.
@@ -35,6 +51,9 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+          # Left off when the jobs moved to hosted runners, to keep that
+          # change to the runner only. Turning it on is a speed-up, not a fix.
+          cache: false
       - run: go test -race -coverprofile=coverage.out -covermode=atomic ./...
       - name: Check coverage
         run: |
@@ -54,6 +73,9 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+          # Left off when the jobs moved to hosted runners, to keep that
+          # change to the runner only. Turning it on is a speed-up, not a fix.
+          cache: false
       - name: Build binaries
         run: |
           go build -ldflags "-s -w" -o engram-server ./cmd/engramd/
@@ -68,6 +90,9 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+          # Left off when the jobs moved to hosted runners, to keep that
+          # change to the runner only. Turning it on is a speed-up, not a fix.
+          cache: false
       - run: go install golang.org/x/vuln/cmd/govulncheck@latest && govulncheck ./...
       - name: Run gosec
         run: |
